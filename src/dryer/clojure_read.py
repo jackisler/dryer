@@ -88,6 +88,10 @@ class Reader:
         self.i = 0
         self.line = 1
 
+    def current(self) -> str:
+        """The character at the cursor. Callers rule out end of file first."""
+        return self.text[self.i]
+
     def peek(self) -> str | None:
         if self.i >= self.n:
             return None
@@ -279,7 +283,7 @@ class Reader:
         return Sym(token, line)
 
     def _open(self, stack: list[tuple]):
-        ch = self.peek()
+        ch = self.current()
         line = self.line
         if ch in _COLLECTIONS:
             return self._open_collection(stack, ch, line)
