@@ -5,6 +5,7 @@ from __future__ import annotations
 import os
 import subprocess
 import sys
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -108,55 +109,76 @@ def _count(value: str, option: str) -> int:
     return parsed
 
 
+def _set_source_root(options: Options, value: str) -> None:
+    options.source_roots.append(value)
+
+
+def _set_root(options: Options, value: str) -> None:
+    options.project_root = Path(value)
+
+
+def _set_threshold(options: Options, value: str) -> None:
+    options.threshold = _number(value, "--threshold")
+
+
+def _set_min_lines(options: Options, value: str) -> None:
+    options.min_lines = _count(value, "--min-lines")
+
+
+def _set_min_nodes(options: Options, value: str) -> None:
+    options.min_nodes = _count(value, "--min-nodes")
+
+
+def _set_format(options: Options, value: str) -> None:
+    options.format = value
+
+
+_VALUED: dict[str, Callable[[Options, str], None]] = {
+    "-s": _set_source_root,
+    "--source-root": _set_source_root,
+    "--root": _set_root,
+    "--threshold": _set_threshold,
+    "--min-lines": _set_min_lines,
+    "--min-nodes": _set_min_nodes,
+    "--format": _set_format,
+}
+
+_FLAGS: dict[str, Callable[[Options], None]] = {
+    "--edn": lambda options: _set_format(options, "edn"),
+    "--text": lambda options: _set_format(options, "text"),
+    "--changed": lambda options: setattr(options, "changed", True),
+}
+
+
+def _apply(options: Options, args: list[str], index: int) -> int:
+    """Apply the argument at `index` and return the index of the next one."""
+    arg = args[index]
+    if arg in _VALUED:
+        _VALUED[arg](options, _take(args, index, arg))
+        return index + 2
+    if arg in _FLAGS:
+        _FLAGS[arg](options)
+    elif arg.startswith("-"):
+        raise ValueError(f"Unknown option: {arg}")
+    else:
+        options.positionals.append(arg)
+    return index + 1
+
+
+def _scan_options(args: list[str]) -> Options:
+    options = Options(action="scan")
+    index = 0
+    while index < len(args):
+        index = _apply(options, args, index)
+    return options
+
+
 def parse_args(argv: list[str] | None = None) -> Options:
     args = list(sys.argv[1:] if argv is None else argv)
     if any(arg in {"-h", "--help"} for arg in args):
         return Options(action="help", message=HELP, exit_code=0)
-    options = Options(action="scan")
-    index = 0
     try:
-        while index < len(args):
-            arg = args[index]
-            if arg in {"-s", "--source-root"}:
-                options.source_roots.append(_take(args, index, arg))
-                index += 2
-                continue
-            if arg == "--root":
-                options.project_root = Path(_take(args, index, arg))
-                index += 2
-                continue
-            if arg == "--threshold":
-                options.threshold = _number(_take(args, index, arg), arg)
-                index += 2
-                continue
-            if arg == "--min-lines":
-                options.min_lines = _count(_take(args, index, arg), arg)
-                index += 2
-                continue
-            if arg == "--min-nodes":
-                options.min_nodes = _count(_take(args, index, arg), arg)
-                index += 2
-                continue
-            if arg == "--format":
-                options.format = _take(args, index, arg)
-                index += 2
-                continue
-            if arg == "--edn":
-                options.format = "edn"
-                index += 1
-                continue
-            if arg == "--text":
-                options.format = "text"
-                index += 1
-                continue
-            if arg == "--changed":
-                options.changed = True
-                index += 1
-                continue
-            if arg.startswith("-"):
-                raise ValueError(f"Unknown option: {arg}")
-            options.positionals.append(arg)
-            index += 1
+        options = _scan_options(args)
     except ValueError as exc:
         return Options(action="help", message=f"{exc}\n\n{HELP}", exit_code=1)
     if options.format not in {"text", "edn"}:

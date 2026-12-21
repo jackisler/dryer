@@ -5,6 +5,7 @@ import pytest
 
 from dryer.cli import (
     GitStatusError,
+    Options,
     _changed_files,
     _count,
     _tracked_source,
@@ -65,6 +66,47 @@ def test_parse_defaults_and_flags():
     assert options.min_nodes == 30
     assert options.format == "edn"
     assert options.positionals == ["spec"]
+
+
+def test_every_option_lands_in_its_field_and_later_flags_win():
+    options = parse_args(
+        [
+            "-s",
+            "lib",
+            "x",
+            "--source-root",
+            "app",
+            "--root",
+            "proj",
+            "--threshold",
+            "0.5",
+            "--min-lines",
+            "2",
+            "--min-nodes",
+            "3",
+            "--format",
+            "edn",
+            "--text",
+            "--changed",
+            "y",
+        ]
+    )
+    assert options == Options(
+        action="scan",
+        project_root=Path("proj"),
+        source_roots=["lib", "app"],
+        positionals=["x", "y"],
+        threshold=0.5,
+        min_lines=2,
+        min_nodes=3,
+        format="text",
+        changed=True,
+    )
+
+
+def test_format_value_cannot_be_another_option(capsys):
+    assert run(["--format", "--edn"]) == 1
+    assert "--format requires a value" in capsys.readouterr().err
 
 
 def test_project_report_and_snapshot(tmp_path, capsys):
