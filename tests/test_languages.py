@@ -553,6 +553,19 @@ xs.map((item: number) => item + 1);
     ) == [(2, 4), (6, 12)]
 
 
+def test_a_tsx_file_is_read_with_the_tsx_grammar():
+    source = """\
+export function View(props: Props) {
+  const label = props.name;
+  return <div className="box">{label}</div>;
+}
+"""
+    [tsx] = forms("typescript", source, "a.tsx")
+    [ts] = forms("typescript", source, "a.ts")
+    assert (tsx.start_line, tsx.end_line, tsx.nodes) == (1, 4, 54)
+    assert ts.nodes == 59
+
+
 def test_a_private_field_name_is_not_part_of_the_structure():
     entries = forms(
         "typescript",

@@ -29,10 +29,11 @@ _DEFINITION_PARENTS = {
 }
 
 
-def _grammar(path: str) -> str:
-    if path.endswith(".tsx"):
+def _grammar(language: str, path: str) -> str:
+    """The tree-sitter grammar for a file: TSX gets its own, every other language its name."""
+    if language == "typescript" and path.endswith(".tsx"):
         return "tsx"
-    return "typescript"
+    return language
 
 
 def _has(node, *types: str) -> bool:
@@ -182,21 +183,19 @@ def _rust_nodes(data: bytes, root) -> list:
 
 
 _PICKERS = {
-    "java": ("java", _java_nodes),
-    "go": ("go", _go_nodes),
-    "python": ("python", _python_nodes),
-    "typescript": (_grammar, _typescript_nodes),
-    "rust": ("rust", _rust_nodes),
-    "swift": ("swift", _swift_nodes),
+    "java": _java_nodes,
+    "go": _go_nodes,
+    "python": _python_nodes,
+    "typescript": _typescript_nodes,
+    "rust": _rust_nodes,
+    "swift": _swift_nodes,
 }
 
 
 def _tree_entries(language: str, source: str, path: str, file: str) -> list[Entry]:
-    grammar_or_name, pick = _PICKERS[language]
-    grammar = grammar_or_name(path) if callable(grammar_or_name) else grammar_or_name
-    data, tree = parse(source, grammar)
+    data, tree = parse(source, _grammar(language, path))
     entries = []
-    for node in pick(data, tree.root_node):
+    for node in _PICKERS[language](data, tree.root_node):
         normalized = normalize(node, data)
         if normalized is None:
             continue
