@@ -323,25 +323,23 @@ def _name_value(name, head: bool, cache):
     return cache[(id(name), "norm", False)]
 
 
+def _norms(children, cache) -> list:
+    """The normalized forms of these children, leaving out those that normalize away."""
+    found = (cache[(id(child), "norm", False)] for child in children)
+    return [norm for norm in found if norm is not None]
+
+
 def _assemble_call(node, cache):
     incoming, args = _named_before_args(node)
     rest, type_args = _without_type_args(incoming)
     out = [K(node.type)]
     if rest:
         *receivers, callee = rest
-        for child in receivers:
-            norm = cache[(id(child), "norm", False)]
-            if norm is not None:
-                out.append(norm)
+        out.extend(_norms(receivers, cache))
         out.append(cache[(id(callee), "callee", False)])
-    for child in type_args:
-        norm = cache[(id(child), "norm", False)]
-        if norm is not None:
-            out.append(norm)
+    out.extend(_norms(type_args, cache))
     if args is not None:
-        norm = cache[(id(args), "norm", False)]
-        if norm is not None:
-            out.append(norm)
+        out.extend(_norms([args], cache))
     return out
 
 
@@ -349,11 +347,7 @@ def _assemble_attr(node, head: bool, cache):
     objects, name = _attr_ends(node)
     if name is None:
         return [K(node.type)]
-    parts = [K(node.type)]
-    for obj in objects:
-        norm = cache[(id(obj), "norm", False)]
-        if norm is not None:
-            parts.append(norm)
+    parts = [K(node.type), *_norms(objects, cache)]
     nested = _name_value(name, head, cache)
     if nested is not None:
         parts.append(nested)
@@ -370,9 +364,7 @@ def _assemble_path(node, cache):
         elif child.type in _SCOPED or child.type == "generic_type":
             parts.append(cache[(id(child), "path", False)])
         else:
-            norm = cache[(id(child), "norm", False)]
-            if norm is not None:
-                parts.append(norm)
+            parts.extend(_norms([child], cache))
     return parts
 
 
@@ -385,12 +377,7 @@ def _callee_value(node, cache):
 
 
 def _assemble_children(node, cache):
-    children = []
-    for child in node.children:
-        norm = cache[(id(child), "norm", False)]
-        if norm is not None:
-            children.append(norm)
-    return [K(node.type), *children]
+    return [K(node.type), *_norms(node.children, cache)]
 
 
 def _assemble(node, mode: str, head: bool, cache):
