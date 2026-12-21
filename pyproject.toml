@@ -1,0 +1,42 @@
+[project]
+name = "dryer-py"
+version = "0.1.0"
+description = "Structural duplicate finder for Clojure, Java, Go, TypeScript, Rust, Python, and Swift."
+readme = "README.md"
+requires-python = ">=3.13"
+authors = [{ name = "Jack Isler" }]
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "pytest>=9",
+    "pytest-cov>=7",
+    "ruff>=0.17",
+    "ty>=0.0.100",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.9,<0.14"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF", "C90"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.coverage.run]
+branch = true
+source = ["dryer"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
