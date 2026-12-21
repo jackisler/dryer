@@ -55,10 +55,7 @@ def test_text_report_matches_dry4clj():
         30,
         31,
     )
-    assert (
-        format_text([candidate])
-        == "DUPLICATE score=0.88\n  a.clj:10-14\n  b.clj:20-24\n"
-    )
+    assert format_text([candidate]) == "DUPLICATE score=0.88\n  a.clj:10-14\n  b.clj:20-24\n"
     assert format_text([]) == "No duplicate candidates found.\n"
 
 
@@ -71,7 +68,8 @@ def test_reports_structural_duplicates_with_line_ranges(tmp_path):
     write_source(
         tmp_path,
         "right.cljc",
-        "(ns sample.right)\n\n(defn beta [items]\n  (let [kept (filter even? items)]\n    (map dec kept)))\n",
+        "(ns sample.right)\n\n(defn beta [items]\n"
+        "  (let [kept (filter even? items)]\n    (map dec kept)))\n",
     )
     found = duplicates(tmp_path, threshold=0.80, min_lines=3, min_nodes=8)
     assert len(found) == 1
@@ -87,12 +85,14 @@ def test_matches_maps_sets_and_keyword_calls(tmp_path):
     write_source(
         tmp_path,
         "left.cljc",
-        "(ns sample.left)\n\n(defn gamma [m]\n  (when (#{:a :b} (:kind m))\n    {:left (:a m) :right (:b m)}))\n",
+        "(ns sample.left)\n\n(defn gamma [m]\n"
+        "  (when (#{:a :b} (:kind m))\n    {:left (:a m) :right (:b m)}))\n",
     )
     write_source(
         tmp_path,
         "right.cljc",
-        "(ns sample.right)\n\n(defn delta [row]\n  (when (#{:c :d} (:kind row))\n    {:left (:c row) :right (:d row)}))\n",
+        "(ns sample.right)\n\n(defn delta [row]\n"
+        "  (when (#{:c :d} (:kind row))\n    {:left (:c row) :right (:d row)}))\n",
     )
     found = duplicates(tmp_path, threshold=0.80, min_lines=3, min_nodes=8)
     assert len(found) == 1
@@ -125,12 +125,14 @@ def test_metadata_comments_and_discards_are_not_structure(tmp_path):
     write_source(
         tmp_path,
         "left.clj",
-        "(ns left)\n\n(defn alpha [xs] ; keep\n  #_(println xs)\n  (let [ys (filter odd? xs)]\n    (map inc ys)))\n",
+        "(ns left)\n\n(defn alpha [xs] ; keep\n  #_(println xs)\n"
+        "  (let [ys (filter odd? xs)]\n    (map inc ys)))\n",
     )
     write_source(
         tmp_path,
         "right.clj",
-        "(ns right)\n\n(defn ^String beta [items]\n  (let [kept (filter even? items)]\n    (map dec kept)))\n",
+        "(ns right)\n\n(defn ^String beta [items]\n"
+        "  (let [kept (filter even? items)]\n    (map dec kept)))\n",
     )
     found = duplicates(tmp_path, threshold=0.80, min_lines=3, min_nodes=8)
     assert len(found) == 1
@@ -185,7 +187,8 @@ def test_three_copies_make_three_pairs(tmp_path):
     write_source(
         tmp_path,
         "same.clj",
-        f"(ns same)\n\n(defn a [xs]\n  {body})\n\n(defn b [xs]\n  {body})\n\n(defn c [xs]\n  {body})\n",
+        f"(ns same)\n\n(defn a [xs]\n  {body})\n\n"
+        f"(defn b [xs]\n  {body})\n\n(defn c [xs]\n  {body})\n",
     )
     found = duplicates(tmp_path, threshold=0.80, min_lines=3, min_nodes=8)
     assert len(found) == 3
@@ -196,12 +199,14 @@ def test_unreadable_tail_does_not_drop_an_earlier_form(tmp_path):
     write_source(
         tmp_path,
         "left.clj",
-        "(ns left)\n\n(defn alpha [xs]\n  (let [ys (filter odd? xs)]\n    (map inc ys)))\n(defn broken [x]\n",
+        "(ns left)\n\n(defn alpha [xs]\n  (let [ys (filter odd? xs)]\n"
+        "    (map inc ys)))\n(defn broken [x]\n",
     )
     write_source(
         tmp_path,
         "right.clj",
-        "(ns right)\n\n(defn beta [items]\n  (let [kept (filter even? items)]\n    (map dec kept)))\n",
+        "(ns right)\n\n(defn beta [items]\n"
+        "  (let [kept (filter even? items)]\n    (map dec kept)))\n",
     )
     files = sorted(tmp_path.glob("*.clj"))
     entries, warnings = scan_files(files, tmp_path, 3, 8)

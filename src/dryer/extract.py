@@ -10,8 +10,8 @@ compares computed properties, a closure bound at file scope, and deinit.
 from __future__ import annotations
 
 from dryer.astnorm import normalize
-from dryer.clojure_read import is_candidate_form, max_line, normalize as normalize_clj
-from dryer.clojure_read import read_source
+from dryer.clojure_read import is_candidate_form, max_line, read_source
+from dryer.clojure_read import normalize as normalize_clj
 from dryer.model import Entry
 from dryer.shape import fingerprints, node_count
 from dryer.treesitter import child_of_type, descendants, end_line, node_text, parse, start_line
@@ -150,16 +150,20 @@ def _swift_property(node) -> bool:
     return node.type == "property_declaration" and _has(node, "computed_property", "lambda_literal")
 
 
+def _swift_protocol_default(node) -> bool:
+    return node.type == "protocol_function_declaration" and _has(node, "statements")
+
+
+def _swift_unit(node) -> bool:
+    return node.type in _SWIFT_FUNCTION or _swift_protocol_default(node) or _swift_property(node)
+
+
 def _swift_nodes(data: bytes, root) -> list:
     found = []
     for node in descendants(root):
         if _inside(node, _SWIFT_NEST):
             continue
-        if node.type in _SWIFT_FUNCTION:
-            found.append(node)
-        elif node.type == "protocol_function_declaration" and _has(node, "statements"):
-            found.append(node)
-        elif _swift_property(node):
+        if _swift_unit(node):
             found.append(node)
     return found
 
@@ -229,7 +233,9 @@ def _clojure_entries(source: str, file: str) -> tuple[list[Entry], str | None]:
     return entries, warning
 
 
-def entries_in_source(language: str, source: str, path: str, file: str) -> tuple[list[Entry], str | None]:
+def entries_in_source(
+    language: str, source: str, path: str, file: str
+) -> tuple[list[Entry], str | None]:
     if language == "clojure":
         return _clojure_entries(source, file)
     if language not in _PICKERS:

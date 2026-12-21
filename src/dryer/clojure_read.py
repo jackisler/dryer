@@ -19,7 +19,7 @@ _WHITESPACE = set(" \t\n\r,")
 _TERMINATORS = set("()[]{}\";'@^`~\\,#:")
 _COLLECTIONS = {"(": (")", "list"), "[": ("]", "vector"), "{": ("}", "map")}
 _WRAPPERS = {"'": "quote", "@": "deref", "`": "syntax-quote"}
-_ATOMS = set("\"\\:")
+_ATOMS = set('"\\:')
 _NUMBER = re.compile(
     r"^[+-]?(?:"
     r"\d+/\d+"
@@ -125,7 +125,7 @@ class Reader:
             self.get()
         if self.i == start:
             raise ReadError(line, "expected a symbol")
-        return self.text[start:self.i]
+        return self.text[start : self.i]
 
     def read_string(self) -> Lit:
         line = self.line
@@ -479,9 +479,7 @@ def _assemble_form(form, cache):
     if form.kind == "set":
         return [K("set"), *[cache[(id(item), False)] for item in form.items]]
     if form.kind == "map":
-        pairs = [
-            [cache[(id(key), False)], cache[(id(value), False)]] for key, value in form.pairs
-        ]
+        pairs = [[cache[(id(key), False)], cache[(id(value), False)]] for key, value in form.pairs]
         return [K("map"), *pairs]
     return [K("literal")]
 

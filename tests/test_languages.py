@@ -577,33 +577,67 @@ export class Box {
 def test_end_line_uses_the_last_occupied_row():
     source = "def alpha(xs):\n    return xs\n"
     _data, tree = parse(source, "python")
-    function = next(node for node in descendants(tree.root_node) if node.type == "function_definition")
+    function = next(
+        node for node in descendants(tree.root_node) if node.type == "function_definition"
+    )
     assert end_line(tree.root_node) == 2
     assert end_line(function) == 2
     assert spans("python", source, "a.py") == [(1, 2)]
 
 
-def _entry(file: str, start: int, end: int, names: set[str], language: str = "python", nodes: int = 20):
+def _entry(
+    file: str, start: int, end: int, names: set[str], language: str = "python", nodes: int = 20
+):
     return Entry(language, file, start, end, nodes, frozenset(names))
 
 
 def test_the_same_span_is_not_a_pair():
-    assert find_duplicates([
-        _entry("a.py", 1, 4, {"q"}),
-        _entry("a.py", 1, 4, {"q"}),
-    ], 0.0) == []
-    assert len(find_duplicates([
-        _entry("a.py", 1, 4, {"q"}),
-        _entry("b.py", 1, 4, {"q"}),
-    ], 0.5)) == 1
-    assert len(find_duplicates([
-        _entry("a.py", 1, 5, {"q"}),
-        _entry("a.py", 3, 5, {"q"}),
-    ], 0.5)) == 1
-    assert len(find_duplicates([
-        _entry("a.py", 1, 4, {"q"}),
-        _entry("a.py", 1, 8, {"q"}),
-    ], 0.5)) == 1
+    assert (
+        find_duplicates(
+            [
+                _entry("a.py", 1, 4, {"q"}),
+                _entry("a.py", 1, 4, {"q"}),
+            ],
+            0.0,
+        )
+        == []
+    )
+    assert (
+        len(
+            find_duplicates(
+                [
+                    _entry("a.py", 1, 4, {"q"}),
+                    _entry("b.py", 1, 4, {"q"}),
+                ],
+                0.5,
+            )
+        )
+        == 1
+    )
+    assert (
+        len(
+            find_duplicates(
+                [
+                    _entry("a.py", 1, 5, {"q"}),
+                    _entry("a.py", 3, 5, {"q"}),
+                ],
+                0.5,
+            )
+        )
+        == 1
+    )
+    assert (
+        len(
+            find_duplicates(
+                [
+                    _entry("a.py", 1, 4, {"q"}),
+                    _entry("a.py", 1, 8, {"q"}),
+                ],
+                0.5,
+            )
+        )
+        == 1
+    )
 
 
 def test_a_score_equal_to_the_threshold_is_kept():
@@ -634,10 +668,14 @@ def test_keep_uses_the_line_and_node_minimums():
 
 def test_a_deep_expression_is_read():
     expr = " + ".join(["1"] * 1200)
-    entries, warning = entries_in_source("python", f"def place():\n    return {expr}\n", "app.py", "app.py")
+    entries, warning = entries_in_source(
+        "python", f"def place():\n    return {expr}\n", "app.py", "app.py"
+    )
     assert warning is None
     assert entries
     nested = "(inc " * 1200 + "x" + ")" * 1200
-    entries, warning = entries_in_source("clojure", f"(defn place [] {nested})\n", "app.clj", "app.clj")
+    entries, warning = entries_in_source(
+        "clojure", f"(defn place [] {nested})\n", "app.clj", "app.clj"
+    )
     assert warning is None
     assert entries

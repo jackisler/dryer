@@ -75,60 +75,87 @@ def _scored(tmp_path, left: str, right: str) -> float:
 
 
 def test_a_swift_method_name_stays_and_the_field_name_does_not(tmp_path):
-    assert _scored(
-        tmp_path,
-        "func alpha(xs: Order) -> Int {\n    return xs.total\n}\n",
-        "func beta(items: Order) -> Int {\n    return items.count\n}\n",
-    ) == 1.0
-    assert _scored(
-        tmp_path,
-        "func alpha(xs: Order) -> [Int] {\n    return xs.filter(odd)\n}\n",
-        "func beta(items: Order) -> [Int] {\n    return items.select(even)\n}\n",
-    ) < 1.0
-    assert _scored(
-        tmp_path,
-        "func alpha(pair: (Int, Int)) -> Int {\n    return pair.0\n}\n",
-        "func beta(pair: (Int, Int)) -> Int {\n    return pair.1\n}\n",
-    ) == 1.0
+    assert (
+        _scored(
+            tmp_path,
+            "func alpha(xs: Order) -> Int {\n    return xs.total\n}\n",
+            "func beta(items: Order) -> Int {\n    return items.count\n}\n",
+        )
+        == 1.0
+    )
+    assert (
+        _scored(
+            tmp_path,
+            "func alpha(xs: Order) -> [Int] {\n    return xs.filter(odd)\n}\n",
+            "func beta(items: Order) -> [Int] {\n    return items.select(even)\n}\n",
+        )
+        < 1.0
+    )
+    assert (
+        _scored(
+            tmp_path,
+            "func alpha(pair: (Int, Int)) -> Int {\n    return pair.0\n}\n",
+            "func beta(pair: (Int, Int)) -> Int {\n    return pair.1\n}\n",
+        )
+        == 1.0
+    )
 
 
 def test_a_different_swift_operator_lowers_the_score(tmp_path):
-    assert _scored(
-        tmp_path,
-        "func alpha(xs: Int) -> Bool {\n    return xs >= 1\n}\n",
-        "func beta(items: Int) -> Bool {\n    return items >= 2\n}\n",
-    ) == 1.0
-    assert _scored(
-        tmp_path,
-        "func alpha(xs: Int) -> Bool {\n    return xs >= 1\n}\n",
-        "func beta(items: Int) -> Bool {\n    return items != 1\n}\n",
-    ) < 1.0
+    assert (
+        _scored(
+            tmp_path,
+            "func alpha(xs: Int) -> Bool {\n    return xs >= 1\n}\n",
+            "func beta(items: Int) -> Bool {\n    return items >= 2\n}\n",
+        )
+        == 1.0
+    )
+    assert (
+        _scored(
+            tmp_path,
+            "func alpha(xs: Int) -> Bool {\n    return xs >= 1\n}\n",
+            "func beta(items: Int) -> Bool {\n    return items != 1\n}\n",
+        )
+        < 1.0
+    )
 
 
 def test_a_different_swift_range_lowers_the_score(tmp_path):
-    assert _scored(
-        tmp_path,
-        "func alpha(xs: Int) -> Bool {\n    return xs..<1\n}\n",
-        "func beta(items: Int) -> Bool {\n    return items..<2\n}\n",
-    ) == 1.0
-    assert _scored(
-        tmp_path,
-        "func alpha(xs: Int) -> Bool {\n    return xs..<1\n}\n",
-        "func beta(items: Int) -> Bool {\n    return items...1\n}\n",
-    ) < 1.0
+    assert (
+        _scored(
+            tmp_path,
+            "func alpha(xs: Int) -> Bool {\n    return xs..<1\n}\n",
+            "func beta(items: Int) -> Bool {\n    return items..<2\n}\n",
+        )
+        == 1.0
+    )
+    assert (
+        _scored(
+            tmp_path,
+            "func alpha(xs: Int) -> Bool {\n    return xs..<1\n}\n",
+            "func beta(items: Int) -> Bool {\n    return items...1\n}\n",
+        )
+        < 1.0
+    )
 
 
 def test_a_swift_argument_label_is_part_of_the_call(tmp_path):
-    assert _scored(
-        tmp_path,
-        "func alpha(xs: [Int]) -> [Int] {\n    return move(from: xs, to: xs)\n}\n",
-        "func beta(items: [Int]) -> [Int] {\n    return move(from: items, to: items)\n}\n",
-    ) == 1.0
-    assert _scored(
-        tmp_path,
-        "func alpha(xs: [Int]) -> [Int] {\n    return move(from: xs, to: xs)\n}\n",
-        "func beta(items: [Int]) -> [Int] {\n    return move(start: items, end: items)\n}\n",
-    ) < 1.0
+    assert (
+        _scored(
+            tmp_path,
+            "func alpha(xs: [Int]) -> [Int] {\n    return move(from: xs, to: xs)\n}\n",
+            "func beta(items: [Int]) -> [Int] {\n    return move(from: items, to: items)\n}\n",
+        )
+        == 1.0
+    )
+    assert (
+        _scored(
+            tmp_path,
+            "func alpha(xs: [Int]) -> [Int] {\n    return move(from: xs, to: xs)\n}\n",
+            "func beta(items: [Int]) -> [Int] {\n    return move(start: items, end: items)\n}\n",
+        )
+        < 1.0
+    )
 
 
 def test_a_trailing_closure_label_is_part_of_the_call(tmp_path):
@@ -161,34 +188,51 @@ func beta() -> Int {
 """
     assert _scored(tmp_path, labeled, renamed) == 1.0
     assert _scored(tmp_path, labeled, relabeled) < 1.0
-    assert _scored(
-        tmp_path,
-        "func alpha(xs: [Int]) -> [Int] {\n    return xs.filter { item in\n        odd(item)\n    }\n}\n",
-        "func beta(items: [Int]) -> [Int] {\n    return items.filter { value in\n        odd(value)\n    }\n}\n",
-    ) == 1.0
+    assert (
+        _scored(
+            tmp_path,
+            "func alpha(xs: [Int]) -> [Int] {\n"
+            "    return xs.filter { item in\n        odd(item)\n    }\n}\n",
+            "func beta(items: [Int]) -> [Int] {\n"
+            "    return items.filter { value in\n        odd(value)\n    }\n}\n",
+        )
+        == 1.0
+    )
 
 
 def test_swift_literals_normalize_and_interpolation_does_not(tmp_path):
-    assert _scored(
-        tmp_path,
-        'func alpha() -> String {\n    return "Save"\n}\n',
-        "func beta() -> Int {\n    return 1\n}\n",
-    ) == 1.0
-    assert _scored(
-        tmp_path,
-        "func alpha() -> Int {\n    return nil\n}\n",
-        "func beta() -> Double {\n    return 1.5\n}\n",
-    ) == 1.0
-    assert _scored(
-        tmp_path,
-        'func alpha() -> String {\n    return """\n    hello\n    """\n}\n',
-        "func beta() -> Int {\n    return 0\n}\n",
-    ) == 1.0
-    assert _scored(
-        tmp_path,
-        'func alpha(name: String) -> String {\n    return "Hello \\(name)"\n}\n',
-        'func beta() -> String {\n    return "Hello"\n}\n',
-    ) < 1.0
+    assert (
+        _scored(
+            tmp_path,
+            'func alpha() -> String {\n    return "Save"\n}\n',
+            "func beta() -> Int {\n    return 1\n}\n",
+        )
+        == 1.0
+    )
+    assert (
+        _scored(
+            tmp_path,
+            "func alpha() -> Int {\n    return nil\n}\n",
+            "func beta() -> Double {\n    return 1.5\n}\n",
+        )
+        == 1.0
+    )
+    assert (
+        _scored(
+            tmp_path,
+            'func alpha() -> String {\n    return """\n    hello\n    """\n}\n',
+            "func beta() -> Int {\n    return 0\n}\n",
+        )
+        == 1.0
+    )
+    assert (
+        _scored(
+            tmp_path,
+            'func alpha(name: String) -> String {\n    return "Hello \\(name)"\n}\n',
+            'func beta() -> String {\n    return "Hello"\n}\n',
+        )
+        < 1.0
+    )
 
 
 def test_a_swift_comment_is_not_part_of_the_structure(tmp_path):
@@ -390,55 +434,68 @@ class Panel {
     entries, warning = entries_in_source("swift", source, "Panel.swift", "Panel.swift")
     assert warning is None
     assert [(entry.start_line, entry.end_line) for entry in entries] == [(2, 7), (9, 11)]
-    assert _scored(
-        tmp_path,
-        "class A {\n    deinit {\n        close(handle)\n        release(buffer)\n    }\n}\n",
-        "class B {\n    deinit {\n        close(other)\n        release(kept)\n    }\n}\n",
-    ) == 1.0
-    assert _scored(
-        tmp_path,
-        "class A {\n    deinit {\n        close(handle)\n    }\n}\n",
-        "class B {\n    deinit {\n        shutdown(other)\n    }\n}\n",
-    ) < 1.0
+    assert (
+        _scored(
+            tmp_path,
+            "class A {\n    deinit {\n        close(handle)\n        release(buffer)\n    }\n}\n",
+            "class B {\n    deinit {\n        close(other)\n        release(kept)\n    }\n}\n",
+        )
+        == 1.0
+    )
+    assert (
+        _scored(
+            tmp_path,
+            "class A {\n    deinit {\n        close(handle)\n    }\n}\n",
+            "class B {\n    deinit {\n        shutdown(other)\n    }\n}\n",
+        )
+        < 1.0
+    )
 
 
 def test_a_generic_constraint_name_does_not_keep_the_functions_apart(tmp_path):
-    assert _scored(
-        tmp_path,
-        """\
+    assert (
+        _scored(
+            tmp_path,
+            """\
 func alpha<T: Equatable>(xs: [T]) -> [T] {
     let ys = filter(xs, odd)
     return map(ys, inc)
 }
 """,
-        """\
+            """\
 func beta<U: Hashable>(items: [U]) -> [U] {
     let kept = filter(items, even)
     return map(kept, dec)
 }
 """,
-    ) == 1.0
-    assert _scored(
-        tmp_path,
-        """\
+        )
+        == 1.0
+    )
+    assert (
+        _scored(
+            tmp_path,
+            """\
 func alpha<T>(xs: [T]) -> [T] where T: Equatable {
     let ys = filter(xs, odd)
     return map(ys, inc)
 }
 """,
-        """\
+            """\
 func beta<U>(items: [U]) -> [U] where U: Hashable {
     let kept = filter(items, even)
     return map(kept, dec)
 }
 """,
-    ) == 1.0
+        )
+        == 1.0
+    )
 
 
 def test_an_extension_method_matches_its_renamed_copy(tmp_path):
-    assert _scored(
-        tmp_path,
-        """\
+    assert (
+        _scored(
+            tmp_path,
+            """\
 extension Array where Element: Equatable {
     func alpha(xs: [Int]) -> [Int] {
         let ys = filter(xs, odd)
@@ -446,7 +503,7 @@ extension Array where Element: Equatable {
     }
 }
 """,
-        """\
+            """\
 extension Array where Element: Hashable {
     func beta(items: [Int]) -> [Int] {
         let kept = filter(items, even)
@@ -454,53 +511,65 @@ extension Array where Element: Hashable {
     }
 }
 """,
-    ) == 1.0
+        )
+        == 1.0
+    )
 
 
 def test_an_async_throws_function_matches_its_renamed_copy(tmp_path):
-    assert _scored(
-        tmp_path,
-        """\
+    assert (
+        _scored(
+            tmp_path,
+            """\
 func alpha(xs: [Int]) async throws -> [Int] {
     let ys = try await filter(xs, odd)
     return map(ys, inc)
 }
 """,
-        """\
+            """\
 func beta(items: [Int]) async throws -> [Int] {
     let kept = try await filter(items, even)
     return map(kept, dec)
 }
 """,
-    ) == 1.0
-    assert _scored(
-        tmp_path,
-        "func alpha() -> Int? {\n    return try? cache()\n}\n",
-        "func beta() -> Int {\n    return try load()\n}\n",
-    ) < 1.0
+        )
+        == 1.0
+    )
+    assert (
+        _scored(
+            tmp_path,
+            "func alpha() -> Int? {\n    return try? cache()\n}\n",
+            "func beta() -> Int {\n    return try load()\n}\n",
+        )
+        < 1.0
+    )
 
 
 def test_a_main_actor_function_matches_its_renamed_copy(tmp_path):
-    assert _scored(
-        tmp_path,
-        """\
+    assert (
+        _scored(
+            tmp_path,
+            """\
 @MainActor
 func alpha(xs: [Int]) -> [Int] {
     let ys = filter(xs, odd)
     return map(ys, inc)
 }
 """,
-        """\
+            """\
 @MainActor
 func beta(items: [Int]) -> [Int] {
     let kept = filter(items, even)
     return map(kept, dec)
 }
 """,
-    ) == 1.0
-    assert _scored(
-        tmp_path,
-        """\
+        )
+        == 1.0
+    )
+    assert (
+        _scored(
+            tmp_path,
+            """\
 struct InvoiceView {
     @MainActor
     var body: String {
@@ -508,7 +577,7 @@ struct InvoiceView {
     }
 }
 """,
-        """\
+            """\
 struct ReceiptView {
     @MainActor
     var body: String {
@@ -516,7 +585,9 @@ struct ReceiptView {
     }
 }
 """,
-    ) == 1.0
+        )
+        == 1.0
+    )
 
 
 def test_a_nested_block_comment_is_not_part_of_the_structure(tmp_path):
@@ -531,22 +602,31 @@ func alpha(xs: [Int]) -> [Int] {
 
 
 def test_multiline_interpolation_keeps_the_expression_and_drops_the_name(tmp_path):
-    assert _scored(
-        tmp_path,
-        '''func alpha(order: Order) -> String {\n    return """\n    \\(order.total)\n    """\n}\n''',
-        '''func beta(row: Row) -> String {\n    return """\n    \\(row.amount)\n    """\n}\n''',
-    ) == 1.0
-    assert _scored(
-        tmp_path,
-        '''func alpha(order: Order) -> String {\n    return """\n    \\(order.total)\n    """\n}\n''',
-        'func beta() -> String {\n    return """\n    hello\n    """\n}\n',
-    ) < 1.0
+    assert (
+        _scored(
+            tmp_path,
+            """func alpha(order: Order) -> String {\n"""
+            '''    return """\n    \\(order.total)\n    """\n}\n''',
+            '''func beta(row: Row) -> String {\n    return """\n    \\(row.amount)\n    """\n}\n''',
+        )
+        == 1.0
+    )
+    assert (
+        _scored(
+            tmp_path,
+            """func alpha(order: Order) -> String {\n"""
+            '''    return """\n    \\(order.total)\n    """\n}\n''',
+            'func beta() -> String {\n    return """\n    hello\n    """\n}\n',
+        )
+        < 1.0
+    )
 
 
 def test_a_getter_and_setter_match_when_only_the_names_change(tmp_path):
-    assert _scored(
-        tmp_path,
-        """\
+    assert (
+        _scored(
+            tmp_path,
+            """\
 struct Left {
     var value: Int {
         get { return cache(stored) }
@@ -554,7 +634,7 @@ struct Left {
     }
 }
 """,
-        """\
+            """\
 struct Right {
     var amount: Int {
         get { return cache(kept) }
@@ -562,10 +642,13 @@ struct Right {
     }
 }
 """,
-    ) == 1.0
-    assert _scored(
-        tmp_path,
-        """\
+        )
+        == 1.0
+    )
+    assert (
+        _scored(
+            tmp_path,
+            """\
 struct Left {
     var value: Int {
         get { return cache(stored) }
@@ -573,7 +656,7 @@ struct Left {
     }
 }
 """,
-        """\
+            """\
 struct Right {
     var amount: Int {
         get { return cache(kept) }
@@ -581,30 +664,44 @@ struct Right {
     }
 }
 """,
-    ) < 1.0
+        )
+        < 1.0
+    )
 
 
 def test_negation_and_force_unwrap_stay_in_the_score(tmp_path):
-    assert _scored(
-        tmp_path,
-        "func alpha(xs: Bool) -> Bool {\n    return !xs\n}\n",
-        "func beta(items: Bool) -> Bool {\n    return !items\n}\n",
-    ) == 1.0
-    assert _scored(
-        tmp_path,
-        "func alpha(xs: Bool) -> Bool {\n    return !xs\n}\n",
-        "func beta(items: Bool) -> Bool {\n    return items\n}\n",
-    ) < 1.0
-    assert _scored(
-        tmp_path,
-        "func alpha(xs: Int?) -> Int {\n    return xs!\n}\n",
-        "func beta(items: Int?) -> Int {\n    return items!\n}\n",
-    ) == 1.0
-    assert _scored(
-        tmp_path,
-        "func alpha(xs: Int?) -> Int {\n    return xs!\n}\n",
-        "func beta(items: Int?) -> Int {\n    return items\n}\n",
-    ) < 1.0
+    assert (
+        _scored(
+            tmp_path,
+            "func alpha(xs: Bool) -> Bool {\n    return !xs\n}\n",
+            "func beta(items: Bool) -> Bool {\n    return !items\n}\n",
+        )
+        == 1.0
+    )
+    assert (
+        _scored(
+            tmp_path,
+            "func alpha(xs: Bool) -> Bool {\n    return !xs\n}\n",
+            "func beta(items: Bool) -> Bool {\n    return items\n}\n",
+        )
+        < 1.0
+    )
+    assert (
+        _scored(
+            tmp_path,
+            "func alpha(xs: Int?) -> Int {\n    return xs!\n}\n",
+            "func beta(items: Int?) -> Int {\n    return items!\n}\n",
+        )
+        == 1.0
+    )
+    assert (
+        _scored(
+            tmp_path,
+            "func alpha(xs: Int?) -> Int {\n    return xs!\n}\n",
+            "func beta(items: Int?) -> Int {\n    return items\n}\n",
+        )
+        < 1.0
+    )
 
 
 def test_a_top_level_swift_closure_matches_its_renamed_copy(tmp_path):

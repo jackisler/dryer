@@ -76,7 +76,8 @@ def test_project_report_and_snapshot(tmp_path, capsys):
     write_source(
         tmp_path,
         "src/right.py",
-        "def beta(items):\n    kept = filter(items, even)\n    out = map(kept, dec)\n    return list(out)\n",
+        "def beta(items):\n    kept = filter(items, even)\n"
+        "    out = map(kept, dec)\n    return list(out)\n",
     )
     write_source(
         tmp_path,
@@ -109,8 +110,13 @@ def test_empty_project(tmp_path, capsys):
 
 
 def test_path_filter(tmp_path, capsys):
-    body_a = "def alpha(xs):\n    ys = filter(xs, odd)\n    zs = map(ys, inc)\n    return list(zs)\n"
-    body_b = "def beta(items):\n    kept = filter(items, even)\n    out = map(kept, dec)\n    return list(out)\n"
+    body_a = (
+        "def alpha(xs):\n    ys = filter(xs, odd)\n    zs = map(ys, inc)\n    return list(zs)\n"
+    )
+    body_b = (
+        "def beta(items):\n    kept = filter(items, even)\n"
+        "    out = map(kept, dec)\n    return list(out)\n"
+    )
     write_source(tmp_path, "src/board/a.py", body_a)
     write_source(tmp_path, "src/board/b.py", body_b)
     write_source(tmp_path, "src/other/a.py", body_a)
@@ -123,7 +129,10 @@ def test_path_filter(tmp_path, capsys):
 
 def test_explicit_test_file_is_included(tmp_path, capsys):
     body = "def alpha(xs):\n    ys = filter(xs, odd)\n    zs = map(ys, inc)\n    return list(zs)\n"
-    other = "def beta(items):\n    kept = filter(items, even)\n    out = map(kept, dec)\n    return list(out)\n"
+    other = (
+        "def beta(items):\n    kept = filter(items, even)\n"
+        "    out = map(kept, dec)\n    return list(out)\n"
+    )
     write_source(tmp_path, "src/a.py", body)
     write_source(tmp_path, "tests/test_a.py", other)
     assert (
@@ -197,7 +206,9 @@ def test_changed_files_reads_real_status(tmp_path):
     write_source(tmp_path, "gone.py", "x = 1\n")
     _commit(tmp_path, "base")
     (tmp_path / "gone.py").unlink()
-    subprocess.run(["git", "mv", "src/old.py", "src/b.py"], cwd=tmp_path, check=True, capture_output=True)
+    subprocess.run(
+        ["git", "mv", "src/old.py", "src/b.py"], cwd=tmp_path, check=True, capture_output=True
+    )
     write_source(tmp_path, "src/c d.py", "x = 1\n")
     write_source(tmp_path, "src/café.py", "x = 1\n")
     write_source(tmp_path, "fresh/nested/new.py", "x = 1\n")
@@ -236,7 +247,10 @@ def test_an_empty_git_error_uses_the_fallback_text(monkeypatch, tmp_path):
 
 def test_changed_limits_the_report(tmp_path, capsys):
     body = "def alpha(xs):\n    ys = filter(xs, odd)\n    zs = map(ys, inc)\n    return list(zs)\n"
-    other = "def beta(items):\n    kept = filter(items, even)\n    out = map(kept, dec)\n    return list(out)\n"
+    other = (
+        "def beta(items):\n    kept = filter(items, even)\n"
+        "    out = map(kept, dec)\n    return list(out)\n"
+    )
     _init_repo(tmp_path)
     write_source(tmp_path, "src/c.py", body)
     _commit(tmp_path, "base")
@@ -296,7 +310,10 @@ def test_parse_reads_the_process_arguments(monkeypatch):
 
 def test_text_format_wins_when_it_comes_last(tmp_path, capsys):
     write_source(tmp_path, "one.py", "def alpha(xs):\n    return xs\n")
-    assert run(["--root", str(tmp_path), "--edn", "--text", "--min-lines", "1", "--min-nodes", "1"]) == 0
+    assert (
+        run(["--root", str(tmp_path), "--edn", "--text", "--min-lines", "1", "--min-nodes", "1"])
+        == 0
+    )
     assert capsys.readouterr().out == "No duplicate candidates found.\n"
 
 
