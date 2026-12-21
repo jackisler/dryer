@@ -1,1 +1,3 @@
-"""Structural duplicate finder for Clojure, Java, Go, TypeScript, Rust, Python, and Swift."""
+"""Find structural duplicates in Clojure, Java, Go, TypeScript, Rust, Python, and Swift."""
+
+__version__ = "0.1.0"

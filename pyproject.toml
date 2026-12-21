@@ -3,9 +3,17 @@ name = "dryer-py"
 version = "0.1.0"
 description = "Structural duplicate finder for Clojure, Java, Go, TypeScript, Rust, Python, and Swift."
 readme = "README.md"
+license = { file = "LICENSE" }
+classifiers = ["License :: OSI Approved :: Zero-Clause BSD (0BSD)"]
 requires-python = ">=3.13"
 authors = [{ name = "Jack Isler" }]
-dependencies = []
+dependencies = [
+    "tree-sitter>=0.24",
+    "tree-sitter-language-pack>=0.7,<2",
+]
+
+[project.scripts]
+dryer = "dryer.cli:main"
 
 [dependency-groups]
 dev = [
@@ -18,6 +26,9 @@ dev = [
 [build-system]
 requires = ["uv_build>=0.13.9,<0.14"]
 build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "dryer"
 
 [tool.ruff]
 line-length = 100

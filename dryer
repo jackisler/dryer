@@ -1,0 +1,4 @@
+#!/bin/sh
+# Run the duplication finder; uv creates and syncs the local virtualenv on first use.
+ROOT=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
+exec uv run --quiet --project "$ROOT" dryer "$@"
